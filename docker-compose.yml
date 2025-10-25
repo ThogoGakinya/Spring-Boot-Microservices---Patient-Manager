@@ -1,0 +1,40 @@
+services:
+  db:
+    container_name: patient-service-database
+    image: postgres:latest
+    environment:
+      POSTGRES_DB: patients
+      POSTGRES_USER: gakinya
+      POSTGRES_PASSWORD: password
+    volumes:
+      - db:/data/postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - db
+    restart: always
+
+  backend:
+    build: .
+    container_name: patient-service-backend
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/patients
+      SPRING_DATASOURCE_USERNAME: gakinya
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_SQL_INIT_MODE: "always"
+    ports:
+      - "8090:8090"
+    networks:
+      - db
+    restart: unless-stopped
+
+networks:
+  db:
+    driver: bridge
+
+volumes:
+  db:
